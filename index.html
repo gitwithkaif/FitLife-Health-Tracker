@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitLife Health Tracker</title>
+  <style>
+    /* Classical & Clean Design System */
+    :root {
+      --bg-color: #f0f0f0;
+      --card-bg: #ffffff;
+      --border-color: #ddd;
+      --text-color: #333333;
+      --text-muted: #666666;
+      --nav-bg: #e8e8e8;
+      
+      /* Active tab button / Primary elements */
+      --active-tab-bg: #2d2d2d;
+      --active-tab-text: #ffffff;
+      
+      /* Status Badge Colors */
+      --color-good: #3B6D11;
+      --color-average: #854F0B;
+      --color-poor: #A32D2D;
+      
+      --bg-good: #eaf2e8;
+      --bg-average: #fcf4e8;
+      --bg-poor: #faebeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header styling */
+    header {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #111;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-title span {
+      color: var(--color-good);
+    }
+
+    .api-config {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .api-config label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .api-config input {
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      width: 220px;
+      background: #fafafa;
+    }
+
+    .api-config input:focus {
+      outline: none;
+      border-color: #999;
+      background: #fff;
+    }
+
+    .api-config button {
+      padding: 0.4rem 0.8rem;
+      background-color: #444;
+      color: #fff;
+      border: 1px solid #333;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .api-config button:hover {
+      background-color: #222;
+    }
+
+    /* Tab Navigation */
+    nav {
+      display: flex;
+      background-color: var(--nav-bg);
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      overflow: hidden;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border-color);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    .tab-btn:hover {
+      background-color: #dfdfdf;
+      color: #111;
+    }
+
+    .tab-btn.active {
+      background-color: var(--active-tab-bg);
+      color: var(--active-tab-text);
+    }
+
+    /* Tab Content Wrapper */
+    .tab-content {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 0 0 8px 8px;
+      padding: 2rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Heading inside tabs */
+    .tab-title {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #111;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    /* TAB 1: Dashboard Styles */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .metric-card h3 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-card .value-display {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .metric-card .unit-display {
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: var(--text-muted);
+      margin-left: 0.15rem;
+    }
+
+    /* AI Response Section */
+    .ai-section {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .ai-section h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #222;
+    }
+
+    .ai-box {
+      background-color: #fafafa;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      min-height: 80px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .ai-box.generating {
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .ai-box.error {
+      color: var(--color-poor);
+      border-color: #f5c2c2;
+      background-color: #fdf2f2;
+    }
+
+    /* Common Buttons */
+    .btn-primary {
+      background-color: #444;
+      color: #fff;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: #222;
+    }
+
+    /* Form Fields */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #444;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.6rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: #ffffff;
+      color: var(--text-color);
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #888;
+    }
+
+    .form-group input::placeholder {
+      color: #bbb;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.good {
+      background-color: var(--bg-good);
+      color: var(--color-good);
+      border: 1px solid #c2e0b8;
+    }
+
+    .badge.average {
+      background-color: var(--bg-average);
+      color: var(--color-average);
+      border: 1px solid #f5e0c4;
+    }
+
+    .badge.poor {
+      background-color: var(--bg-poor);
+      color: var(--color-poor);
+      border: 1px solid #f2c2c2;
+    }
+
+    /* Table styling */
+    .table-section {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.5rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background-color: #fafafa;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    tr:hover {
+      background-color: #fcfcfc;
+    }
+
+    /* Validation Message */
+    .validation-error {
+      color: var(--color-poor);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    /* Lists within AI responses formatting */
+    .ai-box ul {
+      margin-left: 1.25rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .ai-box li {
+      margin-bottom: 0.25rem;
+    }
+
+    .ai-box strong {
+      font-weight: 600;
+      color: #111;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem 0.5rem;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+      }
+
+      .api-config {
+        width: 100%;
+      }
+
+      .api-config input {
+        width: 100%;
+      }
+
+      nav {
+        flex-direction: column;
+      }
+
+      .tab-btn {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.75rem;
+      }
+
+      .tab-btn:last-child {
+        border-bottom: none;
+      }
+
+      .tab-content {
+        padding: 1.25rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header with Brand Name and API Configuration -->
+    <header>
+      <div class="brand-title">
+        <span>🍃</span> FitLife Health Tracker
+      </div>
+      <div class="api-config">
+        <label for="api-key-input">Anthropic API Key:</label>
+        <input type="password" id="api-key-input" placeholder="Enter Anthropic API Key (sk-ant-...)">
+        <button id="save-key-btn" onclick="saveApiKey()">Save</button>
+      </div>
+    </header>
+
+    <!-- Top Navigation Bar -->
+    <nav role="tablist">
+      <button class="tab-btn active" onclick="switchTab('tab-dashboard', this)" role="tab" aria-selected="true">Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('tab-log', this)" role="tab" aria-selected="false">Log Metrics</button>
+      <button class="tab-btn" onclick="switchTab('tab-diet', this)" role="tab" aria-selected="false">Diet Suggestions</button>
+      <button class="tab-btn" onclick="switchTab('tab-risk', this)" role="tab" aria-selected="false">Health Risk Prediction</button>
+    </nav>
+
+    <!-- Tab 1: Dashboard -->
+    <main id="tab-dashboard" class="tab-content active" role="tabpanel">
+      <h2 class="tab-title">Daily Health Dashboard</h2>
+      
+      <!-- Responsive Metric Summary Cards Grid -->
+      <div class="dashboard-grid">
+        <div class="metric-card">
+          <h3>Steps Today</h3>
+          <div class="value-display"><span id="dash-steps">7,240</span></div>
+        </div>
+        <div class="metric-card">
+          <h3>Calories Burned</h3>
+          <div class="value-display"><span id="dash-calories">318</span><span class="unit-display">kcal</span></div>
+        </div>
+        <div class="metric-card">
+          <h3>Water Intake</h3>
+          <div class="value-display"><span id="dash-water">1.8</span><span class="unit-display">L</span></div>
+        </div>
+        <div class="metric-card">
+          <h3>Sleep Last Night</h3>
+          <div class="value-display"><span id="dash-sleep">6.5</span><span class="unit-display">hrs</span></div>
+        </div>
+      </div>
+
+      <!-- AI Daily Summary Section -->
+      <div class="ai-section">
+        <h2>AI Daily Summary</h2>
+        <div id="dashboard-ai-box" class="ai-box">Click below to get your personalized AI health summary for today.</div>
+        <button class="btn-primary" onclick="getDailySummary()">Get AI Summary</button>
+      </div>
+    </main>
+
+    <!-- Tab 2: Log Metrics -->
+    <section id="tab-log" class="tab-content" role="tabpanel">
+      <h2 class="tab-title">Log Today's Metrics</h2>
+      
+      <!-- Metrics Logging Form -->
+      <form id="metrics-form" onsubmit="event.preventDefault(); saveEntry();">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="log-steps">Steps *</label>
+            <input type="number" id="log-steps" placeholder="e.g. 8000" min="0">
+          </div>
+          <div class="form-group">
+            <label for="log-calories-eaten">Calories eaten (kcal)</label>
+            <input type="number" id="log-calories-eaten" placeholder="e.g. 2000" min="0">
+          </div>
+          <div class="form-group">
+            <label for="log-calories-burned">Calories burned (kcal)</label>
+            <input type="number" id="log-calories-burned" placeholder="e.g. 350" min="0">
+          </div>
+          <div class="form-group">
+            <label for="log-water">Water in Liters (L)</label>
+            <input type="number" id="log-water" placeholder="e.g. 2.0" min="0" step="0.1">
+          </div>
+          <div class="form-group">
+            <label for="log-sleep">Sleep in hours (hrs)</label>
+            <input type="number" id="log-sleep" placeholder="e.g. 7.5" min="0" step="0.5">
+          </div>
+          <div class="form-group">
+            <label for="log-weight">Weight in kg</label>
+            <input type="number" id="log-weight" placeholder="e.g. 70.5" min="0" step="0.1">
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+          <button type="submit" class="btn-primary">Save Entry</button>
+          <span id="log-validation-error" class="validation-error">Please enter at least the Steps field.</span>
+        </div>
+      </form>
+
+      <!-- Logged Entries Table -->
+      <div class="table-section">
+        <h2>Logged Entry History</h2>
+        <div class="table-container">
+          <table id="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Steps</th>
+                <th>Sleep</th>
+                <th>Water</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <!-- Example rows pre-filled -->
+              <tr>
+                <td>Today</td>
+                <td>7,240</td>
+                <td>6.5 hrs</td>
+                <td>1.8 L</td>
+                <td><span class="badge average">Average</span></td>
+              </tr>
+              <tr>
+                <td>Yesterday</td>
+                <td>8,500</td>
+                <td>7.5 hrs</td>
+                <td>2.2 L</td>
+                <td><span class="badge good">Good</span></td>
+              </tr>
+              <tr>
+                <td>2 days ago</td>
+                <td>3,500</td>
+                <td>4.5 hrs</td>
+                <td>1.2 L</td>
+                <td><span class="badge poor">Poor</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Diet Suggestions -->
+    <section id="tab-diet" class="tab-content" role="tabpanel">
+      <h2 class="tab-title">AI Diet Planner & Suggestions</h2>
+      
+      <!-- Diet Preferences Form -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="diet-goal">Goal</label>
+          <select id="diet-goal">
+            <option value="Lose weight">Lose weight</option>
+            <option value="Gain muscle">Gain muscle</option>
+            <option value="Stay healthy">Stay healthy</option>
+            <option value="Improve energy">Improve energy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="diet-type">Diet Type</label>
+          <select id="diet-type">
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Non-vegetarian">Non-vegetarian</option>
+            <option value="Vegan">Vegan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="diet-allergies">Allergies</label>
+          <input type="text" id="diet-allergies" placeholder="e.g. dairy, nuts">
+        </div>
+      </div>
+      
+      <button class="btn-primary" onclick="getDietPlan()">Get AI Diet Plan</button>
+
+      <!-- Response Area -->
+      <div class="ai-section">
+        <h2>Your Personalized 1-Day Diet Plan</h2>
+        <div id="diet-ai-box" class="ai-box">Select your goals and preferences above, then click "Get AI Diet Plan" to generate your meals.</div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Health Risk Prediction -->
+    <section id="tab-risk" class="tab-content" role="tabpanel">
+      <h2 class="tab-title">AI Health Risk Predictor</h2>
+      
+      <!-- Health Risk Metrics Form -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="risk-age">Age (years)</label>
+          <input type="number" id="risk-age" placeholder="e.g. 35" min="1" max="120">
+        </div>
+        <div class="form-group">
+          <label for="risk-bmi">BMI (Body Mass Index)</label>
+          <input type="number" id="risk-bmi" placeholder="e.g. 24.2" min="10" max="60" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="risk-sleep">Average Sleep (hrs/night)</label>
+          <input type="number" id="risk-sleep" placeholder="e.g. 7.0" min="2" max="16" step="0.5">
+        </div>
+        <div class="form-group">
+          <label for="risk-smoker">Smoker?</label>
+          <select id="risk-smoker">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+            <option value="Ex-smoker">Ex-smoker</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="risk-activity">Activity Level</label>
+          <select id="risk-activity">
+            <option value="Sedentary">Sedentary</option>
+            <option value="Lightly active">Lightly active</option>
+            <option value="Moderately active">Moderately active</option>
+            <option value="Very active">Very active</option>
+          </select>
+        </div>
+      </div>
+      
+      <button class="btn-primary" onclick="predictHealthRisks()">Predict Health Risks</button>
+
+      <!-- Response Area -->
+      <div class="ai-section">
+        <h2>Your Personalized Risk Analysis</h2>
+        <div id="risk-ai-box" class="ai-box">Input your parameters above, then click "Predict Health Risks" to run the AI assessment.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Global Health Data State
+    const state = {
+      steps: 7240,
+      caloriesBurned: 318,
+      water: 1.8,
+      sleep: 6.5
+    };
+
+    // Load Saved Anthropic API Key on Startup
+    window.onload = function() {
+      const savedKey = localStorage.getItem("fitlife_api_key");
+      if (savedKey) {
+        document.getElementById("api-key-input").value = savedKey;
+      }
+    };
+
+    // Save Anthropic API Key to localStorage
+    function saveApiKey() {
+      const keyVal = document.getElementById("api-key-input").value.trim();
+      localStorage.setItem("fitlife_api_key", keyVal);
+      const btn = document.getElementById("save-key-btn");
+      btn.innerText = "Saved!";
+      setTimeout(() => {
+        btn.innerText = "Save";
+      }, 1500);
+    }
+
+    // Tab Switching Logic
+    function switchTab(tabId, buttonElement) {
+      // Hide all tabs
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      // Deactivate all tab buttons
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      // Show requested tab & activate button
+      document.getElementById(tabId).classList.add('active');
+      buttonElement.classList.add('active');
+      buttonElement.setAttribute('aria-selected', 'true');
+    }
+
+    // Claude API Call (Exact request structure preserved)
+    async function callClaude(prompt) {
+      // Access key dynamically from localStorage/input to ensure the app is operational
+      const savedKey = localStorage.getItem("fitlife_api_key") || document.getElementById("api-key-input")?.value.trim();
+      const API_KEY = savedKey || "YOUR_ANTHROPIC_API_KEY_HERE";
+      
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": API_KEY,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      const data = await res.json();
+      
+      // Error checks if API returns errors
+      if (data.error) {
+        throw new Error(data.error.message || "API Error");
+      }
+      
+      return data.content.map(b => b.text || "").join("\n");
+    }
+
+    // Simple Markdown formatting helper for AI text boxes
+    function formatMarkdown(text) {
+      if (!text) return "";
+      
+      // Escape HTML to prevent XSS issues
+      let escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      
+      // Convert markdown bold (**text**) to HTML <strong>
+      escaped = escaped.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      
+      // Convert markdown bullet list items (- item) to <li>
+      // Matches rows starting with optional whitespace, followed by dash/asterisk/plus, and whitespace
+      const lines = escaped.split('\n');
+      let inList = false;
+      const formattedLines = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) {
+            formattedLines.push('<ul>');
+            inList = true;
+          }
+          formattedLines.push(`<li>${line.substring(2)}</li>`);
+        } else {
+          if (inList) {
+            formattedLines.push('</ul>');
+            inList = false;
+          }
+          formattedLines.push(lines[i]);
+        }
+      }
+      if (inList) {
+        formattedLines.push('</ul>');
+      }
+
+      return formattedLines.join('\n');
+    }
+
+    // TAB 1: Get AI Daily Summary
+    async function getDailySummary() {
+      const responseBox = document.getElementById("dashboard-ai-box");
+      
+      // Update styling to Loading State
+      responseBox.className = "ai-box generating";
+      responseBox.innerText = "Generating...";
+
+      const prompt = `You are a friendly fitness coach. Give a brief daily health summary in 4-5 lines for a person who walked ${state.steps} steps, burned ${state.caloriesBurned} kcal, drank ${state.water}L water, and slept ${state.sleep} hours. Give practical tips. Be encouraging.`;
+
+      try {
+        const responseText = await callClaude(prompt);
+        responseBox.className = "ai-box";
+        responseBox.innerHTML = formatMarkdown(responseText);
+      } catch (err) {
+        console.error("AI Daily Summary Error:", err);
+        responseBox.className = "ai-box error";
+        responseBox.innerText = "Could not reach AI. Please try again.";
+      }
+    }
+
+    // TAB 2: Save Metric Entry
+    function saveEntry() {
+      const stepsInput = document.getElementById("log-steps");
+      const calEatenInput = document.getElementById("log-calories-eaten");
+      const calBurnedInput = document.getElementById("log-calories-burned");
+      const waterInput = document.getElementById("log-water");
+      const sleepInput = document.getElementById("log-sleep");
+      const weightInput = document.getElementById("log-weight");
+      
+      const errSpan = document.getElementById("log-validation-error");
+
+      // Validate Steps (must be filled and non-negative)
+      if (stepsInput.value.trim() === "" || isNaN(stepsInput.value) || parseInt(stepsInput.value) < 0) {
+        stepsInput.style.borderColor = "var(--color-poor)";
+        errSpan.style.display = "inline";
+        return;
+      }
+      
+      // Clear validation error styling
+      stepsInput.style.borderColor = "";
+      errSpan.style.display = "none";
+
+      const steps = parseInt(stepsInput.value);
+      const sleep = sleepInput.value !== "" ? parseFloat(sleepInput.value) : 0;
+      const water = waterInput.value !== "" ? parseFloat(waterInput.value) : 0;
+      const calBurned = calBurnedInput.value !== "" ? parseInt(calBurnedInput.value) : 0;
+
+      // Determine status badge
+      let status = "Average";
+      let badgeClass = "average";
+      if (steps > 8000 && sleep >= 7 && water >= 2) {
+        status = "Good";
+        badgeClass = "good";
+      } else if (steps < 4000 || sleep < 5) {
+        status = "Poor";
+        badgeClass = "poor";
+      }
+
+      // Insert new row at the TOP of the history table body
+      const tableBody = document.getElementById("history-table-body");
+      const newRow = document.createElement("tr");
+      
+      newRow.innerHTML = `
+        <td>Just now</td>
+        <td>${steps.toLocaleString()}</td>
+        <td>${sleep > 0 ? sleep + ' hrs' : '-'}</td>
+        <td>${water > 0 ? water + ' L' : '-'}</td>
+        <td><span class="badge ${badgeClass}">${status}</span></td>
+      `;
+      tableBody.insertBefore(newRow, tableBody.firstChild);
+
+      // Update Dashboard current state & UI card elements
+      state.steps = steps;
+      state.sleep = sleep;
+      state.water = water;
+      state.caloriesBurned = calBurned;
+
+      document.getElementById("dash-steps").innerText = steps.toLocaleString();
+      document.getElementById("dash-calories").innerText = calBurned.toLocaleString();
+      document.getElementById("dash-water").innerText = water > 0 ? water.toFixed(1) : "0.0";
+      document.getElementById("dash-sleep").innerText = sleep > 0 ? sleep.toFixed(1) : "0.0";
+
+      // Reset input fields
+      stepsInput.value = "";
+      calEatenInput.value = "";
+      calBurnedInput.value = "";
+      waterInput.value = "";
+      sleepInput.value = "";
+      weightInput.value = "";
+      
+      // Optional: Inform user it was saved successfully by brief animation or text
+      const btn = document.querySelector("#tab-log button[type='submit']");
+      btn.innerText = "Saved!";
+      setTimeout(() => { btn.innerText = "Save Entry"; }, 1500);
+    }
+
+    // TAB 3: Get AI Diet Suggestions
+    async function getDietPlan() {
+      const responseBox = document.getElementById("diet-ai-box");
+      const goal = document.getElementById("diet-goal").value;
+      const dietType = document.getElementById("diet-type").value;
+      const allergies = document.getElementById("diet-allergies").value.trim() || "none";
+
+      responseBox.className = "ai-box generating";
+      responseBox.innerText = "Generating...";
+
+      const prompt = `You are a certified nutritionist. Create a simple 1-day meal plan (breakfast, lunch, dinner, snack) for someone whose goal is to ${goal}. Diet preference: ${dietType}. Allergies: ${allergies}. Keep it practical, healthy, and include rough calorie estimates. Format clearly.`;
+
+      try {
+        const responseText = await callClaude(prompt);
+        responseBox.className = "ai-box";
+        responseBox.innerHTML = formatMarkdown(responseText);
+      } catch (err) {
+        console.error("AI Diet suggestions error:", err);
+        responseBox.className = "ai-box error";
+        responseBox.innerText = "Could not reach AI. Please try again.";
+      }
+    }
+
+    // TAB 4: Predict Health Risks
+    async function predictHealthRisks() {
+      const responseBox = document.getElementById("risk-ai-box");
+      const ageVal = document.getElementById("risk-age").value.trim();
+      const bmiVal = document.getElementById("risk-bmi").value.trim();
+      const sleepVal = document.getElementById("risk-sleep").value.trim();
+      const smoker = document.getElementById("risk-smoker").value;
+      const activity = document.getElementById("risk-activity").value;
+
+      // Validate required inputs for prediction
+      if (!ageVal || !bmiVal || !sleepVal) {
+        responseBox.className = "ai-box error";
+        responseBox.innerText = "Please fill in all inputs (Age, BMI, Sleep duration) to predict health risks.";
+        return;
+      }
+
+      responseBox.className = "ai-box generating";
+      responseBox.innerText = "Generating...";
+
+      const prompt = `You are a health risk analyst. Predict health risks for a person: Age ${ageVal}, BMI ${bmiVal}, avg sleep ${sleepVal} hrs/night, smoker: ${smoker}, activity level: ${activity}. List 3-4 potential health risks with risk level (low/medium/high) and one prevention tip each. Add a disclaimer that this is not medical advice. Keep it concise and clear.`;
+
+      try {
+        const responseText = await callClaude(prompt);
+        responseBox.className = "ai-box";
+        responseBox.innerHTML = formatMarkdown(responseText);
+      } catch (err) {
+        console.error("AI Health risk prediction error:", err);
+        responseBox.className = "ai-box error";
+        responseBox.innerText = "Could not reach AI. Please try again.";
+      }
+    }
+  </script>
+</body>
+</html>
